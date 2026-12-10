@@ -1,105 +1,115 @@
 # Multithreaded Port Scanner
 
-![Python](https://img.shields.io/badge/Python-3.x-blue)
-![Version](https://img.shields.io/badge/Version-0.1.0-orange)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+A lightweight TCP port scanner written in Python, developed as a cybersecurity portfolio project to demonstrate networking, socket programming, multithreading, and software development skills.
 
-## Overview
+The project follows an incremental development approach, starting with a basic TCP port scanner and gradually evolving into a multithreaded reconnaissance tool.
 
-A lightweight TCP port scanner written in Python, designed to identify open ports on a target host.
+## Current Version
 
-This project is being developed incrementally to explore network programming, TCP sockets, reconnaissance techniques, and multithreading in the context of cybersecurity and penetration testing.
+**v0.2.0 — Sequential TCP Port Scanner**
 
-## Current Features
+## Features
 
-- TCP port scanning using Python sockets.
-- Configurable target IP address and port through source code.
-- Connection timeout handling.
-- Open port detection.
-- Connection error reporting.
-- No external dependencies.
+- IPv4 and hostname targeting.
+- Interactive scanning menu.
+- Single TCP port scanning.
+- Custom port range scanning.
+- Full TCP port scanning (1–65535).
+- Basic numeric input validation.
+- TCP socket timeout.
+- Open port collection and reporting.
+- TCP self-connection detection.
+- No external Python dependencies.
 
 ## Requirements
 
-- Python 3.x
-- Linux, Windows, or macOS
+- Python 3
+- Network connectivity to the target
 
-## Usage
+The project uses Python's built-in `socket` module.
 
-Configure the target IP address and port inside `scanner.py`:
+## Installation
 
-```python
-target = "127.0.0.1"
-port = 8000
+```bash
+git clone https://github.com/Argy22/Multithreaded-Port-Scanner.git
+cd Multithreaded-Port-Scanner
 ```
 
-Run the scanner:
+## Usage
 
 ```bash
 python3 scanner.py
 ```
 
-## Example Output
-
-Successful connection:
+### Example
 
 ```text
-[+] Port 8000 is open
+Enter your target: localhost
+Target's IP is set to localhost
+
+OPTIONS:
+1: Target one port
+2: Target a range of ports
+3: Target all ports
+
+Enter your preference (1 | 2 | 3): 2
+Enter target's ports range (e.g. 1-1000): 1-8005
+
+Total ports to scan: 8005
+Scanning...
+Total open ports: 4
+Open ports: [631, 3389, 5355, 8001]
 ```
 
-Failed connection:
+## How It Works
 
-```text
-[-] Connection failed. Error code : 111
-```
+The scanner creates an independent TCP socket for each destination port and attempts to establish a connection using `socket.connect_ex()`.
 
-Error codes may vary depending on the operating system.
+Successful connections are evaluated and valid open ports are stored in a list. Once the scan is complete, the results are displayed.
 
-## Local Testing
+## TCP Self-Connection Detection
 
-Start a local HTTP server:
+During full localhost scans on Linux, the scanner may establish a TCP connection to itself when the operating system assigns a source endpoint identical to the destination endpoint.
 
-```bash
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+This can result in false-positive open port detection.
 
-Open a second terminal and execute the scanner.
+The scanner addresses this issue by comparing the local and remote socket endpoints using `getsockname()` and `getpeername()` before recording an open port.
 
-The scanner has been successfully tested on Fedora Linux.
+## Testing
 
-| Test Case | Result |
-|---|---|
-| Port 8000 — Open | PASS |
-| Port 8000 — Closed | PASS |
-| Port 8001 — Open | PASS |
-| Port 8001 — Closed | PASS |
+The scanner has been tested on Fedora Linux using localhost and a Python HTTP server.
+
+The following scenarios have been tested:
+
+- Single open and closed ports.
+- Custom port ranges.
+- Full TCP port range scanning.
+- Multiple open ports.
+- Scans without open ports.
+- Numeric input boundary validation.
+- TCP self-connection filtering.
 
 ## Development Roadmap
 
-- [x] **v0.1** — Single Port Scanner
-- [ ] **v0.2** — Sequential Port Scanning
-- [ ] **v0.3** — Functions, Exception Handling and Execution Time
-- [ ] **v0.4** — Multithreaded Port Scanning
-- [ ] **v0.5** — Command-Line Interface
-- [ ] **v1.0** — Result Export, Testing and Documentation
+- [x] v0.1.0 — Single Port Scanner
+- [x] v0.2.0 — Sequential Port Scanner
+- [ ] v0.3.0 — Code Refactoring and Exception Handling
+- [ ] v0.4.0 — Multithreading
+- [ ] v0.5.0 — Command Line Interface
+- [ ] v1.0.0 — Stable Release
 
-## Technologies
+## Known Limitations
 
-- Python
-- Socket Programming
-- TCP/IP Networking
-- Git
+- Sequential scanning only.
+- IPv4 support only.
+- Fixed socket timeout.
+- Limited exception handling.
+- No service or version detection.
 
-## Learning Objectives
+## Educational Purpose
 
-- Understand TCP connections and network sockets.
-- Develop practical Python programming skills.
-- Understand port scanning and network reconnaissance.
-- Implement concurrent network operations.
-- Develop a structured cybersecurity tool from scratch.
+This project was created to develop practical skills in Python programming, TCP/IP networking, reconnaissance, and cybersecurity tool development.
 
 ## Disclaimer
 
-This project is intended for educational purposes and authorized security testing only.
-
-Only scan systems that you own or have explicit permission to test. The author is not responsible for unauthorized use of this tool.
+This tool is intended for educational purposes and authorized security testing only. Always obtain explicit permission before scanning systems that you do not own.
