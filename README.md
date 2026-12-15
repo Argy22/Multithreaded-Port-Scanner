@@ -6,19 +6,24 @@ The project follows an incremental development approach, starting with a basic T
 
 ## Current Version
 
-**v0.2.0 — Sequential TCP Port Scanner**
+**v0.3.0 — Code Refactoring and Exception Handling**
 
 ## Features
 
-- IPv4 and hostname targeting.
+- IPv4 address validation.
 - Interactive scanning menu.
 - Single TCP port scanning.
 - Custom port range scanning.
 - Full TCP port scanning (1–65535).
-- Basic numeric input validation.
-- TCP socket timeout.
-- Open port collection and reporting.
+- Improved input validation and retry mechanisms.
+- Fixed TCP socket timeout of one second.
+- Automatic socket resource management.
+- Basic socket exception handling.
+- Graceful interruption using Ctrl+C.
+- Execution time measurement.
+- Formatted scan summary.
 - TCP self-connection detection.
+- Modular function-based architecture.
 - No external Python dependencies.
 
 ## Requirements
@@ -26,54 +31,29 @@ The project follows an incremental development approach, starting with a basic T
 - Python 3
 - Network connectivity to the target
 
-The project uses Python's built-in `socket` module.
+The project uses Python's standard library modules: `socket`, `sys`, `ipaddress`, and `time`.
 
 ## Installation
 
-```bash
-git clone https://github.com/Argy22/Multithreaded-Port-Scanner.git
-cd Multithreaded-Port-Scanner
-```
+See the repository's existing installation instructions.
 
 ## Usage
 
-```bash
-python3 scanner.py
-```
-
-### Example
-
-```text
-Enter your target: localhost
-Target's IP is set to localhost
-
-OPTIONS:
-1: Target one port
-2: Target a range of ports
-3: Target all ports
-
-Enter your preference (1 | 2 | 3): 2
-Enter target's ports range (e.g. 1-1000): 1-8005
-
-Total ports to scan: 8005
-Scanning...
-Total open ports: 4
-Open ports: [631, 3389, 5355, 8001]
-```
+The interactive program supports IPv4 addresses only.
 
 ## How It Works
 
-The scanner creates an independent TCP socket for each destination port and attempts to establish a connection using `socket.connect_ex()`.
+The scanner uses a modular architecture to separate input validation, socket operations, result presentation, and program execution.
 
-Successful connections are evaluated and valid open ports are stored in a list. Once the scan is complete, the results are displayed.
+Socket resources are managed using context managers, while basic exception handling improves program reliability.
+
+Execution time is measured using `time.perf_counter()`, excluding user input and final result presentation.
 
 ## TCP Self-Connection Detection
 
-During full localhost scans on Linux, the scanner may establish a TCP connection to itself when the operating system assigns a source endpoint identical to the destination endpoint.
+During full localhost scans on Linux, TCP self-connections may result in false-positive open port detection.
 
-This can result in false-positive open port detection.
-
-The scanner addresses this issue by comparing the local and remote socket endpoints using `getsockname()` and `getpeername()` before recording an open port.
+The scanner compares local and remote socket endpoints to filter identical endpoints.
 
 ## Testing
 
@@ -84,16 +64,22 @@ The following scenarios have been tested:
 - Single open and closed ports.
 - Custom port ranges.
 - Full TCP port range scanning.
-- Multiple open ports.
 - Scans without open ports.
-- Numeric input boundary validation.
-- TCP self-connection filtering.
+- IPv4 address validation.
+- IPv6 and hostname rejection.
+- Menu and port input validation.
+- Invalid input retry behaviour.
+- Execution time reporting.
+- Formatted scan summary.
+- Keyboard interruption during input and execution.
+- Exit code 130 after user interruption.
+- Module import without automatic execution.
 
 ## Development Roadmap
 
 - [x] v0.1.0 — Single Port Scanner
 - [x] v0.2.0 — Sequential Port Scanner
-- [ ] v0.3.0 — Code Refactoring and Exception Handling
+- [x] v0.3.0 — Code Refactoring and Exception Handling
 - [ ] v0.4.0 — Multithreading
 - [ ] v0.5.0 — Command Line Interface
 - [ ] v1.0.0 — Stable Release
@@ -102,8 +88,10 @@ The following scenarios have been tested:
 
 - Sequential scanning only.
 - IPv4 support only.
-- Fixed socket timeout.
-- Limited exception handling.
+- No hostname resolution.
+- Fixed socket timeout of one second.
+- Connection errors are not counted separately in the scan summary.
+- Unexpected open port results require independent verification.
 - No service or version detection.
 
 ## Educational Purpose
